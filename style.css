@@ -1,0 +1,95 @@
+/* style.css - Backtracking (N-Queens)
+   AI-assisted: layout and colours were generated with AI help (allowed by the instructor). */
+
+:root {
+  --ink: #14213d;
+  --bg: #eef2f6;
+  --panel: #ffffff;
+  --line: #cfd8e3;
+  --muted: #55657d;
+  --queen: #2f5bea;
+  --bad: #d64545;
+  --good: #2e9e6b;
+  --sq-dark: #b7c4d6;
+  --sq-light: #e8eef6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+header { padding: 1.2rem 1rem 0.4rem; max-width: 60rem; margin: 0 auto; }
+header h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0; }
+header p { margin: 0.2rem 0 0; color: var(--muted); }
+
+/* Section tabs */
+#tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; max-width: 60rem; margin: 0.8rem auto; padding: 0 1rem; }
+#tabs button {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 6px; padding: 0.35rem 0.7rem; cursor: pointer; font-size: 0.9rem;
+}
+#tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+main { max-width: 60rem; margin: 0 auto; padding: 0 1rem 2rem; }
+.slide { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.4rem; }
+.slide.active { display: block; }
+.slide h2 { font-family: Georgia, "Times New Roman", serif; margin-top: 0; }
+.slide p, .slide li { max-width: 70ch; }
+
+button:focus-visible, select:focus-visible { outline: 3px solid var(--queen); outline-offset: 2px; }
+
+/* Previous / Next section buttons and board controls */
+#pager { display: flex; justify-content: space-between; margin-top: 1rem; }
+#pager button, .controls button {
+  border: 0; background: var(--queen); color: #fff; border-radius: 6px;
+  padding: 0.55rem 1.1rem; font-size: 1rem; cursor: pointer;
+}
+
+/* Disabled navigation and control buttons */
+#pager button:disabled, .controls button:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* Tables and code */
+table { border-collapse: collapse; width: 100%; margin: 0.8rem 0; }
+th, td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+th { background: var(--bg); }
+.scroll { overflow-x: auto; }
+pre { background: #101a2e; color: #e6edf7; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+code { font-family: Consolas, "Courier New", monospace; }
+.note { border-left: 4px solid var(--queen); background: var(--bg); padding: 0.6rem 0.9rem; border-radius: 0 6px 6px 0; }
+
+/* Chessboard */
+.demo { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; }
+.board { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, 420px); border: 2px solid var(--ink); }
+.cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: clamp(1.1rem, 5vw, 2rem); line-height: 1; }
+.cell.dark { background: var(--sq-dark); }
+.cell.light { background: var(--sq-light); }
+.cell.queen { color: var(--queen); }
+.cell.bad { background: #f3b8b8; color: var(--bad); }
+.cell.ghost { color: var(--queen); opacity: 0.35; }
+.cell.win { color: var(--good); }
+.side { flex: 1; min-width: 220px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.6rem 0; }
+.controls label { font-weight: 600; }
+.controls select { font-size: 1rem; padding: 0.4rem; }
+#caption { min-height: 3.2rem; padding: 0.6rem 0.8rem; background: var(--bg); border-radius: 6px; }
+.stats { color: var(--muted); }
+
+/* Quiz */
+.q { margin-bottom: 1.2rem; }
+.opts button { display: block; width: 100%; text-align: left; margin: 0.3rem 0; padding: 0.5rem 0.7rem; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; cursor: pointer; font-size: 1rem; }
+.opts button:disabled { cursor: default; }
+.opts button.right { background: #d8f1e5; border-color: var(--good); }
+.opts button.wrong { background: #f8d9d9; border-color: var(--bad); }
+.feedback { margin: 0.3rem 0 0; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

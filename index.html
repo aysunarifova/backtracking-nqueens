@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!-- index.html - Backtracking (N-Queens)
+     AI-assisted: page structure and text were drafted with AI help (allowed by the instructor).-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backtracking: try, fail, undo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Backtracking: try, fail, undo</h1>
+    <p>Aysun Arifova - DSA Research Projects, topic 2</p>
+  </header>
+
+  <nav id="tabs" aria-label="Sections"></nav>
+
+  <main>
+    <!-- 1. THE PROBLEM -->
+    <section class="slide" data-title="1. Problem">
+      <h2>1. The problem</h2>
+      <p>Many problems ask us to <strong>choose one option at each step</strong>, where early choices can make later steps impossible. Checking every combination is far too slow.</p>
+      <p class="note"><strong>Everyday example:</strong> seating 8 guests at a wedding where some pairs must not sit together. You seat one guest after another. If the next guest has no allowed seat, you move the previous guest and try again. That is backtracking.</p>
+      <p><strong>Our example:</strong> the N-Queens puzzle. Place N queens on an N x N chessboard so that no two queens attack each other (same row, column or diagonal).</p>
+    </section>
+
+    <!-- 2. HOW IT WORKS -->
+    <section class="slide" data-title="2. How it works">
+      <h2>2. How it works</h2>
+      <ol>
+        <li><strong>Choose:</strong> pick one option for the current step.</li>
+        <li><strong>Check:</strong> if it breaks a rule, reject it right away. This is called <strong>pruning</strong>.</li>
+        <li><strong>Go deeper:</strong> if it is allowed, move on to the next step.</li>
+        <li><strong>Undo:</strong> if the next step gets stuck, remove the choice (<strong>backtrack</strong>) and try the next option.</li>
+      </ol>
+      <svg viewBox="0 0 420 215" role="img" aria-label="Decision tree with a dead end and a backtrack" width="100%" style="max-width:480px">
+        <g stroke="#14213d" stroke-width="2" fill="none">
+          <line x1="210" y1="30" x2="110" y2="100"/><line x1="210" y1="30" x2="310" y2="100"/>
+          <line x1="110" y1="100" x2="60" y2="170"/><line x1="110" y1="100" x2="160" y2="170"/>
+          <line x1="310" y1="100" x2="310" y2="170"/>
+        </g>
+        <g fill="#fff" stroke="#14213d" stroke-width="2">
+          <circle cx="210" cy="30" r="16"/><circle cx="110" cy="100" r="16"/><circle cx="310" cy="100" r="16"/>
+          <circle cx="60" cy="170" r="16" stroke="#d64545"/><circle cx="160" cy="170" r="16" stroke="#d64545"/>
+          <circle cx="310" cy="170" r="16" stroke="#2e9e6b"/>
+        </g>
+        <g font-size="14" text-anchor="middle" fill="#14213d">
+          <text x="60" y="175" fill="#d64545">X</text><text x="160" y="175" fill="#d64545">X</text>
+          <text x="310" y="175" fill="#2e9e6b">OK</text>
+          <text x="110" y="209" fill="#d64545">both fail: undo</text>
+          <text x="330" y="60" fill="#2e9e6b">try next option</text>
+        </g>
+      </svg>
+      <p>Pruning is why backtracking beats brute force: a bad choice cuts off its whole branch of the tree.</p>
+      <h3>Sudoku as a second example</h3>
+      <p>A Sudoku solver finds the first empty cell and tries the digits 1 to 9. It rejects any digit that already appears in the same row, column or 3x3 box (pruning). If a cell has no valid digit left, the solver goes back to the previous cell, removes its digit and tries the next one. This is the same choose, check, go deeper, undo pattern as in N-Queens.</p>
+    </section>
+
+    <!-- 3. WORKED EXAMPLE -->
+    <section class="slide" data-title="3. Worked example">
+      <h2>3. Step-by-step example: 4-Queens</h2>
+      <p>Rows and columns are numbered from 1. We try columns from left to right.</p>
+      <ol>
+        <li>Row 1: place a queen in column 1.</li>
+        <li>Row 2: column 1 is rejected (same column), column 2 is rejected (diagonal), column 3 is safe. Place it.</li>
+        <li>Row 3: all four columns are attacked (1: column, 2: diagonal, 3: column, 4: diagonal). <strong>Dead end.</strong></li>
+        <li><strong>Backtrack:</strong> remove the row 2 queen and try column 4. It is safe.</li>
+        <li>Row 3: column 2 is the only safe square. Place it.</li>
+        <li>Row 4: every column is attacked. <strong>Dead end.</strong> Remove the row 3 queen, find no other safe column in row 3, remove the row 2 queen, find no other column in row 2, then remove the row 1 queen.</li>
+        <li>Row 1: try column 2. Row 2: only column 4 is safe. Row 3: column 1 is safe. Row 4: column 3 is safe.</li>
+        <li><strong>Solution found:</strong> columns 2, 4, 1, 3 (Python list <code>[1, 3, 0, 2]</code>).</li>
+      </ol>
+      <p>You can watch exactly this in the next section.</p>
+    </section>
+
+    <!-- 4. INTERACTIVE -->
+    <section class="slide" data-title="4. Interactive">
+      <h2>4. Interactive N-Queens</h2>
+      <p>Press <strong>Next</strong> to follow the search. Blue queens are placed, red squares are rejected, a faded queen was just removed (backtrack).</p>
+      <div class="demo">
+        <div id="board" class="board" aria-label="Chessboard"></div>
+        <div class="side">
+          <div class="controls">
+            <label for="size">Board size N:</label>
+            <select id="size"></select>
+          </div>
+          <div class="controls">
+            <button id="prev">Previous</button>
+            <button id="next">Next</button>
+            <button id="play">Auto-play</button>
+            <button id="reset">Reset</button>
+          </div>
+          <div id="caption" aria-live="polite"></div>
+          <p class="stats" id="stats"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PYTHON CODE -->
+    <section class="slide" data-title="5. Python code">
+      <h2>5. Python code</h2>
+      <p>The board is a list: <code>board[r]</code> is the column of the queen in row <code>r</code>. Full file: <code>backtracking.py</code>.</p>
+      <pre><code>def is_safe(board, row, col):
+    """Return True if a queen at (row, col) does not attack earlier queens."""
+    for r in range(row):
+        # Same column conflict
+        if board[r] == col:
+            return False
+
+        # Same diagonal conflict (equal row distance and column distance)
+        if abs(r - row) == abs(board[r] - col):
+            return False
+
+    return True
+
+
+def solve(board, row, n, solutions):
+    """Place queens from `row` downwards; save every complete solution."""
+    # Base case: all n rows have a queen, so this is a full solution
+    if row == n:
+        # Copy the board so later backtracking does not change the saved solution
+        solutions.append(board[:])
+        return
+
+    # Try every column in the current row
+    for col in range(n):
+        if is_safe(board, row, col):
+            board.append(col)                    # place the queen
+            solve(board, row + 1, n, solutions)  # go deeper (next row)
+            board.pop()                          # undo the choice (backtrack)
+
+
+def solve_n_queens(n):
+    """Return a list of all solutions for an n x n board."""
+    board = []
+    solutions = []
+    solve(board, 0, n, solutions)
+    return solutions</code></pre>
+      <p><strong>Sample input:</strong> <code>solutions = solve_n_queens(4)</code>, then every solution is printed. The functions <code>print_board</code> and <code>main</code> are in the full file.</p>
+      <p><strong>Sample output:</strong></p>
+      <pre><code>Total solutions for N=4: 2
+. Q . .
+. . . Q
+Q . . .
+. . Q .
+
+. . Q .
+Q . . .
+. . . Q
+. Q . .
+
+N = 1 : 1 solutions
+N = 2 : 0 solutions
+N = 3 : 0 solutions
+N = 4 : 2 solutions
+N = 5 : 10 solutions
+N = 6 : 4 solutions
+N = 7 : 40 solutions
+N = 8 : 92 solutions</code></pre>
+    </section>
+
+    <!-- 6. COMPLEXITY -->
+    <section class="slide" data-title="6. Complexity">
+      <h2>6. Complexity</h2>
+      <div class="scroll">
+      <table>
+        <tr><th>Case</th><th>Time</th><th>Why</th></tr>
+        <tr><td>Best</td><td>about O(N<sup>2</sup>)</td><td>Only if we stop at the first solution and every first choice were safe: we place N queens and each check looks at up to N earlier rows. This never fully happens for N of 2 or more, so treat it as a lower bound. Our Python code collects all solutions, so it always explores the whole pruned search tree.</td></tr>
+        <tr><td>Average</td><td>far below O(N!)</td><td>Pruning removes many branches early. There is no simple exact formula; we measure it instead (see the step counter).</td></tr>
+        <tr><td>Worst</td><td>O(N!)</td><td>Row 1 has N options, row 2 has at most N-1 safe columns, row 3 at most N-2, and so on, so at most N x (N-1) x ... x 1 = N! branches.</td></tr>
+        <tr><td>Space</td><td>O(N)</td><td>The board list holds at most N columns and the recursion is at most N calls deep. (Stored solutions are extra.)</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <!-- 7. COMPARISON -->
+    <section class="slide" data-title="7. Comparison and use">
+      <h2>7. Comparison and real-world use</h2>
+      <h3>Backtracking vs brute force</h3>
+      <p><strong>Brute force</strong> builds every full placement and checks it afterwards. Choosing any 8 squares out of 64 gives 4,426,165,368 placements. Even if we allow one queen per row, there are 8<sup>8</sup> = 16,777,216. <strong>Backtracking</strong> checks after each placement and abandons a branch the moment it breaks a rule, so it visits only a small part of that space.</p>
+      <div class="scroll">
+      <table>
+        <tr><th></th><th>Brute force</th><th>Backtracking</th></tr>
+        <tr><td>When it checks rules</td><td>after a full placement</td><td>after every single choice</td></tr>
+        <tr><td>Wasted work</td><td>very high</td><td>much lower (pruning)</td></tr>
+        <tr><td>Code</td><td>simple</td><td>simple, uses recursion</td></tr>
+      </table>
+      </div>
+      <h3>Where it is used</h3>
+      <ul>
+        <li>Sudoku and other puzzle solvers (try a digit, undo it when a cell has no valid digit).</li>
+        <li>Constraint solving, such as timetables and scheduling.</li>
+        <li>Regular expression engines that try alternatives and step back.</li>
+        <li>Maze and path searching, and logic programming languages such as Prolog.</li>
+      </ul>
+    </section>
+
+    <!-- 8. QUIZ AND SOURCES -->
+    <section class="slide" data-title="8. Quiz and sources">
+      <h2>8. Self-check quiz</h2>
+      <div id="quiz"></div>
+      <h2>Sources</h2>
+      <ol>
+        <li>Miller, B. and Ranum, D. <em>Problem Solving with Algorithms and Data Structures Using Python</em>. Runestone Academy (free online), recursion chapter.</li>
+        <li>Goodrich, M., Tamassia, R. and Goldwasser, M. <em>Data Structures and Algorithms in Python</em>. Wiley, recursion chapter.</li>
+        <li>Wikipedia, "Backtracking": <a href="https://en.wikipedia.org/wiki/Backtracking">en.wikipedia.org/wiki/Backtracking</a></li>
+        <li>Wikipedia, "Eight queens puzzle" (solution counts 1, 0, 0, 2, 10, 4, 40, 92): <a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">en.wikipedia.org/wiki/Eight_queens_puzzle</a></li>
+      </ol>
+    </section>
+
+    <div id="pager">
+      <button id="back">Previous section</button>
+      <button id="forward">Next section</button>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
